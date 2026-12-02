@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TuronUp Omni Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tez, aniq, ish quroli — operator pulti
+   IDEA: aloqa operatorining kommutator pulti: har bir kanal — bitta liniya
+   PICTURE: ishlaydigan inbox va chatning o'zi
+   COLOUR and TYPE: oq, zumrad #00a86b, och pushti #ffd6e0, qora; Schibsted Grotesk
+   LAYOUT: tepada liniyalar, ostida bo'limlar; telefonda bitta ustun */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eaf5ef);--mut:light-dark(#5d6661,#93a89c);--line:light-dark(#e3e8e5,#173126);--em:#00a86b;--emd:light-dark(#00754c,#2fd696);--pk:light-dark(#ffd6e0,#3a1e27);--pki:light-dark(#5a1f30,#ffd6e0);--card:light-dark(#f5f8f6,#0a2117)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+input,textarea,select{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.pri{background:var(--em);color:#fff;border-color:var(--em);font-weight:700}
+.top{background:var(--em);color:#fff;padding:16px max(4vw,14px) 0}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{opacity:.92;font-size:15px;margin:4px 0 0}
+.ai{display:flex;align-items:center;gap:10px;background:#04140d;color:#fff;border:0;border-radius:999px;padding:0 18px 0 8px;font-weight:700}
+.ai i{width:28px;height:28px;border-radius:50%;background:#59605c;display:block;transition:background .25s,box-shadow .25s}
+.ai.on i{background:#2fd696;box-shadow:0 0 0 5px rgba(47,214,150,.28)}
+.lines{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px auto 0;max-width:1240px}
+.ln{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:14px 14px 0 0;padding:10px 6px;text-align:center;min-height:76px;display:grid;justify-items:center;gap:2px}
+.ln.sel{background:var(--bg);color:var(--ink)}
+.ln b{font-size:14px}.ln small{font-size:13px;opacity:.85}
+.dot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:11px;font-weight:800;color:#fff;flex:none}
+.lg{width:28px;height:28px;object-fit:contain;flex:none;border-radius:6px;background:#fff}
+.tabs{display:flex;gap:6px;padding:10px max(4vw,14px);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;font-weight:700;color:var(--mut);flex:none}
+.tabs button.sel{background:var(--pk);color:var(--pki)}
+.tabs b{background:var(--em);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:4px}
+main{padding:16px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
+.inbox{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.list,.chat{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:560px}
+.list>input{border:0;border-bottom:1px solid var(--line);border-radius:0}
+.chipf{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);overflow-x:auto}
+.chipf button{min-height:36px;font-size:14px;flex:none;border-radius:999px}
+.chipf button.sel{background:var(--ink);color:var(--bg)}
+.lt{padding:8px;display:flex;gap:6px}.lt button{flex:1;font-size:14px}
+.cv{display:flex;gap:10px;padding:12px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;width:100%;background:none;min-height:70px;align-items:flex-start}
+.cv.sel{background:var(--card)}
+.cv .t{flex:1}.cv b{display:block}
+.cv p{margin:0;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--pk);color:var(--pki);white-space:nowrap}
+.tag.ok{background:light-dark(#d9f5ea,#0f3a2a);color:var(--emd)}
+.empty{padding:24px;color:var(--mut);text-align:center}
+.ch{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ch .t{flex:1}.ch small{color:var(--mut)}
+.ch select{width:auto;padding:8px 10px}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--card);min-height:300px;max-height:60vh}
+.m{max-width:80%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.c{background:var(--bg);border:1px solid var(--line);align-self:flex-start}
+.m.a{background:var(--em);color:#fff;align-self:flex-end}
+.m.o{background:#0b0b0b;color:#fff;align-self:flex-end;border:1px solid #333}
+.m.draft{background:var(--pk);color:var(--pki);border:1px dashed var(--pki)}
+.m.failed{outline:2px solid #d62828}
+.m small{display:block;font-size:12px;opacity:.8;margin-top:3px}
+.sys{align-self:center;font-size:13px;color:var(--pki);background:var(--pk);padding:4px 12px;border-radius:999px;text-align:center}
+.acts{display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap}
+.acts button{min-height:38px;font-size:14px}
+.comp{display:flex;gap:8px;padding:10px;flex-wrap:wrap}
+.comp input{flex:1 1 200px}
+.back{display:none}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.col{background:var(--card);border-radius:16px;padding:10px;scroll-snap-align:start}
+.col h3{margin:4px 4px 10px;font-size:16px;display:flex;justify-content:space-between}
+.lead{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.lead .h{display:flex;gap:8px;align-items:center}
+.lead p{margin:4px 0 8px;color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead .row{display:flex;gap:6px}.lead .row button{min-height:38px;flex:1;font-size:14px;padding:0 8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px}
+.sec{font-size:24px;margin:0 0 8px;line-height:1.1}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.item p{margin:0;color:var(--mut);font-size:14px}
+.item .row{display:flex;gap:6px;flex:none;flex-wrap:wrap}
+.item button{min-height:38px;flex:none;font-size:14px}
+.form{display:grid;gap:8px;margin-top:12px}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.chc{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
+.chc h3{margin:0;display:flex;gap:10px;align-items:center;font-size:19px}
+.chc p{margin:0;color:var(--mut);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.k{background:var(--card);border-radius:16px;padding:16px}
+.k b{font-size:clamp(30px,4vw,44px);display:block;line-height:1.05}
+.k span{color:var(--mut);font-size:14px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 36px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar div{height:14px;background:var(--card);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--em);border-radius:8px}
+.bar span:last-child{text-align:right}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0}
+.box td,.box th{padding:8px 6px;border-bottom:1px solid var(--line)}
+.url{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--card);padding:12px;border-radius:12px;overflow-wrap:anywhere}
+ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:6px 0}
+.login{max-width:420px;margin:12vh auto;padding:28px 20px;display:grid;gap:12px}
+.login h1{color:var(--em)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b0b;color:#fff;padding:12px 18px;border-radius:12px;max-width:min(92vw,520px);z-index:9;display:none}
+.warn{background:var(--pk);color:var(--pki);padding:10px 14px;border-radius:12px;margin-bottom:12px;font-size:14px}
+@media(max-width:760px){
+ .inbox{grid-template-columns:minmax(0,1fr)}
+ .inbox.open .list{display:none}.inbox:not(.open) .chat{display:none}
+ .back{display:inline-block}
+ .grid2{grid-template-columns:minmax(0,1fr)}
+ .lines{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ln{border-radius:14px}.top{padding-bottom:14px}
+ .msgs{max-height:52vh}.list,.chat{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const CH={
+ tg:{n:'Telegram',c:'#2481cc',a:'TG',req:'Bot token kifoya — hoziroq ulanadi. Token @BotFather dan olinadi.'},
+ ig:{n:'Instagram',c:'#c13584',a:'IG',req:'Meta Developer ilovasi, Instagram Business akkaunt va App Review (Direct xabarlarga ruxsat) kerak.'},
+ wa:{n:'WhatsApp',c:'#1f9d55',a:'WA',req:'WhatsApp Business Cloud API: Meta Business tasdig\'i va alohida telefon raqami kerak.'},
+ fb:{n:'Facebook',c:'#3b5bdb',a:'FB',req:'Messenger Platform: Facebook sahifa va Meta App Review kerak.'},
+ tt:{n:'TikTok',c:'#3a3a3a',a:'TT',req:'TikTok Business Messaging API: TikTok Messaging Partner tasdig\'i kerak.'},
+ yt:{n:'YouTube',c:'#d62828',a:'YT',req:'YouTube Data API: Google Cloud loyiha. YouTube\'da Direct yo\'q — faqat izohlarga javob.'},
+ test:{n:'Sinov chati',c:'#6b726e',a:'SN'}};
+const ORDER=['tg','ig','wa','fb','tt','yt'];
+const ST=[['yangi','Yangi'],['muloqot','Muloqotda'],['taklif','Taklif berildi'],['sotildi','Sotildi'],['yoq','Yo\'qotildi']];
+const TABS=[['inbox','Inbox'],['drafts','Qoralamalar'],['lead','Lidlar'],['kb','Bilim bazasi'],['ch','Kanallar'],['claude','Claude konnektor'],['rep','Hisobot']];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=t=>{if(!t)return'';const d=new Date(t),n=new Date();const p=x=>String(x).padStart(2,'0');return (d.toDateString()===n.toDateString()?'':p(d.getDate())+'.'+p(d.getMonth()+1)+' ')+p(d.getHours())+':'+p(d.getMinutes())};
+const LS='turonup-admin-token';
+let T='';try{T=localStorage.getItem(LS)||''}catch(e){}
+let D=null,cur=null,sel=null,tab='inbox',fch='all',q='',open=false,busy=false;
+const logo={};
+for(const k of ORDER){for(const ext of ['svg','png']){const i=new Image();i.onload=()=>{if(!logo[k]){logo[k]='/logos/'+k+'.'+ext;if(D)render()}};i.src='/logos/'+k+'.'+ext}}
+const dot=k=>{const c=CH[k]||CH.test;return logo[k]?`<img class="lg" src="${logo[k]}" alt="${c.n}">`:`<span class="dot" style="background:${c.c}" aria-hidden="true">${c.a}</span>`};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4500)}
+async function api(path,opt={}){
+ const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json','x-admin-token':T}});
+ const j=await r.json().catch(()=>({}));
+ if(r.status===401){logout();throw new Error('Admin token noto\'g\'ri')}
+ if(!r.ok)throw new Error(j.error||('Xato '+r.status));
+ return j}
+const post=(action,data={})=>api('/api/data',{method:'POST',body:JSON.stringify({action,...data})});
+function logout(){T='';try{localStorage.removeItem(LS)}catch(e){}D=null;showLogin()}
+function showLogin(msg){
+ $('#app').innerHTML=`<form class="login" id="flog"><h1>TuronUp Omni</h1><p class="sub" style="color:var(--mut)">Admin panelga kirish</p>
+ <label>Admin token<input id="tok" type="password" autocomplete="current-password" required placeholder="Vercel'dagi ADMIN_TOKEN"></label>
+ <button class="pri" type="submit">Kirish</button>${msg?`<p class="warn">${esc(msg)}</p>`:''}</form>`}
+async function load(){D=await api('/api/data?view=state')}
+async function loadConv(){if(!sel){cur=null;return}cur=await api('/api/data?view=conv&id='+encodeURIComponent(sel))}
+async function refresh(full){
+ try{await load();if(tab==='inbox'&&sel)await loadConv();
+  if(full)render();else{drawTop();if(tab==='inbox'){drawList();drawMsgs()}else if(['drafts','lead','rep'].includes(tab))drawView()}}
+ catch(e){toast(e.message)}}
+function shell(){
+ $('#app').innerHTML=`<header class="top"><div class="brand"><div><h1>TuronUp Omni</h1><p class="sub" id="biz"></p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="aib" class="ai" data-a="ai"><i></i><span>AI 24/7</span></button><button data-a="logout" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Chiqish</button></div></div>
+ <div class="lines" id="lines"></div></header><nav class="tabs" id="tabs" aria-label="Bo'limlar"></nav><main><div id="v"></div></main>`}
+function drawTop(){
+ if(!$('#lines'))shell();
+ const g=D.settings.general||{};$('#biz').textContent=(g.biz||'')+' · admin panel';
+ const b=$('#aib');b.classList.toggle('on',g.ai_on!==false);b.setAttribute('aria-pressed',g.ai_on!==false);b.querySelector('span').textContent=g.ai_on!==false?'AI 24/7: yoqilgan':'AI 24/7: o\'chiq';
+ $('#lines').innerHTML=ORDER.map(k=>{const cs=D.convs.filter(c=>c.channel===k),w=cs.filter(c=>c.waiting).length;const live=k==='tg'&&D.settings.tg&&D.settings.tg.connected;
+  return `<button class="ln ${fch===k?'sel':''}" data-a="line" data-v="${k}" aria-pressed="${fch===k}">${dot(k)}<b>${CH[k].n}</b><small>${live||cs.length?cs.length+' suhbat'+(w?' · '+w+' kutmoqda':''):'ulanmagan'}</small></button>`}).join('');
+ $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${tab===k?'sel':''}" data-a="tab" data-v="${k}">${n}${k==='drafts'&&D.drafts.length?`<b>${D.drafts.length}</b>`:''}</button>`).join('')}
+function render(){drawTop();drawView()}
+function warnings(){const w=[];if(!D.env.ai)w.push('ANTHROPIC_API_KEY o\'rnatilmagan — AI javob bera olmaydi.');if(!(D.settings.tg&&D.settings.tg.connected))w.push('Telegram bot hali ulanmagan — Kanallar bo\'limida ulang.');return w.length?`<div class="warn">${w.map(esc).join('<br>')}</div>`:''}
+function drawView(){const v=$('#v');
+ if(tab==='inbox'){v.innerHTML=warnings()+inboxHTML();drawList();drawMsgs()}
+ else if(tab==='drafts')v.innerHTML=draftsHTML();
+ else if(tab==='lead')v.innerHTML=leadHTML();
+ else if(tab==='kb')v.innerHTML=kbHTML();
+ else if(tab==='ch')v.innerHTML=chHTML();
+ else if(tab==='claude')v.innerHTML=claudeHTML();
+ else v.innerHTML=repHTML()}
+function inboxHTML(){
+ const chips=[['all','Hammasi'],...ORDER.map(k=>[k,CH[k].n]),['test','Sinov']].map(([k,n])=>`<button class="${fch===k?'sel':''}" data-a="f" data-v="${k}">${n}</button>`).join('');
+ return `<div class="inbox ${open?'open':''}"><div class="list"><input id="q" placeholder="Qidirish: ism yoki matn" value="${esc(q)}" aria-label="Qidirish"><div class="chipf">${chips}</div>
+ <div class="lt"><button data-a="test-open">Sinov chatini ochish</button><button data-a="reload">Yangilash</button></div><div id="cl"></div></div><section class="chat" id="chat" aria-label="Suhbat"></section></div>`}
+const listed=()=>{const s=q.toLowerCase();return D.convs.filter(c=>(fch==='all'||c.channel===fch)&&(!s||String(c.name||'').toLowerCase().includes(s)||String(c.last&&c.last.text||'').toLowerCase().includes(s)))};
+function drawList(){const el=$('#cl');if(!el)return;const L=listed();
+ el.innerHTML=L.length?L.map(c=>{const sn=(ST.find(x=>x[0]===c.stage)||ST[0])[1];
+  return `<button class="cv ${c.id===sel?'sel':''}" data-a="cv" data-v="${c.id}">${dot(c.channel)}<span class="t"><b>${esc(c.name||'Mijoz')}</b><p>${esc(c.last?c.last.text:'')}</p></span><span style="display:grid;gap:4px;justify-items:end"><small style="color:var(--mut)">${hm(c.last&&c.last.at)}</small><span class="tag ${c.waiting?'':'ok'}">${c.handoff?'Operator':c.waiting?'Kutmoqda':sn}</span></span></button>`}).join(''):'<div class="empty">Hozircha suhbat yo\'q. Telegram botingizga yozib ko\'ring yoki sinov chatini oching.</div>'}
+function drawMsgs(){const el=$('#chat');if(!el)return;
+ if(!cur){el.innerHTML='<div class="empty">Chap tomondan suhbatni tanlang</div>';return}
+ const c=cur.conv,isT=c.channel==='test';
+ const keep=$('#msg')?$('#msg').value:'';const had=document.activeElement&&document.activeElement.id==='msg';
+ el.innerHTML=`<div class="ch"><button class="back" data-a="back" aria-label="Ro'yxatga qaytish">←</button>${dot(c.channel)}<div class="t"><b>${esc(c.name)}</b><br><small>${(CH[c.channel]||CH.test).n}${c.phone?' · '+esc(c.phone):''}</small></div>
+ ${c.id?`<select id="stg" aria-label="Lid bosqichi">${ST.map(([k,n])=>`<option value="${k}" ${c.stage===k?'selected':''}>${n}</option>`).join('')}</select>`:''}</div>
+ <div class="msgs" id="msgs" aria-live="polite">${cur.msgs.map(m=>`<div class="m ${m.role} ${m.status==='draft'?'draft':''} ${m.status==='failed'?'failed':''}">${esc(m.text)}<small>${m.role==='a'?'AI · ':m.role==='o'?'Operator · ':''}${m.status==='draft'?'Qoralama · ':m.status==='failed'?'Yuborilmadi · ':''}${hm(m.created_at)}</small></div>`).join('')||'<div class="sys">Xabar yo\'q</div>'}
+ ${c.handoff?'<div class="sys">Suhbat operatorga o\'tkazilgan — AI javob bermaydi</div>':''}${busy?'<div class="sys">Kuting…</div>':''}</div>
+ ${c.id&&!isT?`<div class="acts"><button data-a="gen" ${busy?'disabled':''}>AI javob yozsin</button><button data-a="ho">${c.handoff?'AI\'ga qaytarish':'Operatorga o\'tkazish'}</button></div>`:''}
+ ${!isT&&(D.kb.length||D.cat.length)?`<div class="acts"><select id="quick" aria-label="Tayyor javob"><option value="">Tayyor javob qo'yish…</option>${D.kb.map(k=>`<option value="${esc(k.a)}">${esc(k.q)}</option>`).join('')}${D.cat.map(p=>`<option value="${esc(p.name+': '+p.price+' so\'m. '+(p.details||''))}">${esc(p.name)} — narxi</option>`).join('')}</select></div>`:''}
+ <form class="comp" id="fsend"><input id="msg" autocomplete="off" placeholder="${isT?'Mijoz nomidan yozing — AI javob beradi':'Operator sifatida javob yozing — mijozga yuboriladi'}" aria-label="Xabar"><button class="pri" type="submit" ${busy?'disabled':''}>Yuborish</button></form>`;
+ const i=$('#msg');i.value=keep;if(had)i.focus();const m=$('#msgs');m.scrollTop=m.scrollHeight}
+async function send(){const i=$('#msg');const t=(i&&i.value||'').trim();if(!t||!cur||busy)return;i.value='';
+ busy=true;cur.msgs.push({role:cur.conv.channel==='test'?'c':'o',text:t,status:'sent',created_at:new Date().toISOString()});drawMsgs();
+ try{if(cur.conv.channel==='test'){const r=await post('test',{text:t});sel=r.id;if(r.error)toast(r.error)}
+  else{const r=await post('reply',{id:cur.conv.id,text:t});if(r.error)toast('Yuborilmadi: '+r.error)}}
+ catch(e){toast(e.message)}busy=false;await refresh()}
+async function act(fn,ok){try{const r=await fn();if(r&&r.error)toast(r.error);else if(ok)toast(ok);await refresh(true)}catch(e){toast(e.message)}}
+function draftsHTML(){const name=id=>{const c=D.convs.find(x=>x.id===id);return c?c.name:'Mijoz'};
+ return `<h2 class="sec">Qoralamalar</h2><p class="note" style="margin:0 0 12px">Claude konnektor orqali yozgan javoblar shu yerga tushadi. Siz tasdiqlamaguningizcha mijozga yuborilmaydi.</p>
+ ${D.drafts.length?D.drafts.map(d=>`<div class="item"><div><b>${esc(name(d.conversation_id))}</b><p>${esc(d.text)}</p><p>${hm(d.created_at)}</p></div><div class="row"><button class="pri" data-a="approve" data-v="${d.id}">Tasdiqlash va yuborish</button><button data-a="reject" data-v="${d.id}">O'chirish</button><button data-a="open" data-v="${d.conversation_id}">Suhbat</button></div></div>`).join(''):'<p class="empty">Tasdiq kutayotgan qoralama yo\'q</p>'}`}
+function leadHTML(){const L=D.convs.filter(c=>c.channel!=='test');
+ return `<h2 class="sec">Lidlar voronkasi</h2><p class="note" style="margin:0 0 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">Har bir suhbat lid bo'ladi, AI bosqichni o'zi suradi. <button data-a="csv">Excel (CSV) yuklab olish</button></p><div class="board">${ST.map(([k,n],i)=>{const C=L.filter(c=>c.stage===k);
+ return `<div class="col"><h3>${n}<span>${C.length}</span></h3>${C.map(c=>`<div class="lead"><div class="h">${dot(c.channel)}<b>${esc(c.name)}</b></div><p>${esc(c.last?c.last.text:'')}${c.phone?' · '+esc(c.phone):''}</p><div class="row"><button data-a="mv" data-v="${c.id}:-1" ${i?'':'disabled'} aria-label="Oldingi bosqich">←</button><button data-a="open" data-v="${c.id}">Ochish</button><button data-a="mv" data-v="${c.id}:1" ${i<4?'':'disabled'} aria-label="Keyingi bosqich">→</button></div></div>`).join('')||'<p class="note" style="margin:4px">Bo\'sh</p>'}</div>`}).join('')}</div>`}
+function kbHTML(){const g=D.settings.general||{};
+ return `<div class="grid2"><div class="box"><h2 class="sec">Bilim bazasi</h2><p class="note" style="margin:0">AI faqat shu yerdagi javoblarga tayanadi.</p>
+ ${D.kb.map(k=>`<div class="item"><div><b>${esc(k.q)}</b><p>${esc(k.a)}</p></div><button data-a="kbdel" data-v="${k.id}">O'chirish</button></div>`).join('')}
+ <form class="form" id="fkb"><input name="q" placeholder="Savol" required aria-label="Savol"><textarea name="a" rows="3" placeholder="Javob" required aria-label="Javob"></textarea><button class="pri" type="submit">Savol-javob qo'shish</button></form></div>
+ <div class="box"><h2 class="sec">Biznes va katalog</h2><form class="form" id="fbiz" style="margin:0 0 8px"><label style="font-size:14px;color:var(--mut)">Biznes nomi<input name="biz" value="${esc(g.biz||'')}" required></label><button type="submit">Saqlash</button></form>
+ ${D.cat.map(p=>`<div class="item"><div><b>${esc(p.name)}</b><p><span style="white-space:nowrap">${esc(p.price)} so'm</span> · ${esc(p.details)}</p></div><button data-a="catdel" data-v="${p.id}">O'chirish</button></div>`).join('')}
+ <form class="form" id="fcat"><input name="name" placeholder="Mahsulot nomi" required aria-label="Mahsulot nomi"><input name="price" placeholder="Narx, so'm" inputmode="numeric" aria-label="Narx"><input name="details" placeholder="O'lcham, rang, tavsif" aria-label="Tavsif"><button class="pri" type="submit">Mahsulot qo'shish</button></form></div></div>`}
+function chHTML(){const tg=D.settings.tg;
+ return `<h2 class="sec">Kanallar</h2><div class="chs">${ORDER.map(k=>{
+  if(k==='tg')return `<div class="chc"><h3>${dot(k)}Telegram</h3>${tg&&tg.connected?`<p><span class="tag ok">Ulangan</span> @${esc(tg.username)} — mijozlar shu botga yozadi, AI 24/7 javob beradi.</p>${tgExtra()}<button data-a="tgoff">Botni uzish</button>`:`<p>${CH[k].req}</p><form class="form" id="ftg" style="margin:0"><input name="token" placeholder="123456789:AA..." required aria-label="Bot token" autocomplete="off"><button class="pri" type="submit">Ulash</button></form>`}</div>`;
+  return `<div class="chc"><h3>${dot(k)}${CH[k].n}</h3><p><span class="tag">Rasmiy ruxsat kerak</span></p><p>${CH[k].req}</p></div>`}).join('')}</div>
+ ${notifyHTML()}`}
+function tgExtra(){const c=D.settings.tg_channel,b=D.settings.tg_business;
+ return `<div style="border-top:1px solid var(--line);padding-top:10px"><b>Kanalga post</b>${c?`<p><span class="tag ok">Ulangan</span> ${esc(c.title)}${c.username?' (@'+esc(c.username)+')':''}</p><button data-a="choff">Kanalni uzish</button>`
+  :`<p>Botni kanalingizga admin qiling ("Post joylash" ruxsati bilan), keyin kanal manzilini yozing.</p><form class="form" id="fch" style="margin:0"><input name="channel" placeholder="@kanalim" required aria-label="Kanal manzili"><button type="submit">Kanalni ulash</button></form>`}</div>
+ <div style="border-top:1px solid var(--line);padding-top:10px"><b>Story</b>${b&&b.enabled&&b.can_stories?`<p><span class="tag ok">Tayyor</span> ${esc(b.name)} akkauntiga story joylanadi</p>`
+  :`<p>${b&&b.enabled?'Business ulangan, lekin "Storilarni boshqarish" ruxsati yo\'q.':'Telegram → Sozlamalar → Telegram Business → Chatbotlar → botingizni qo\'shing va "Storilarni boshqarish" ruxsatini bering. Premium kerak.'}</p>`}</div>`}
+function notifyHTML(){const n=D.settings.notify,tg=D.settings.tg;
+ return `<div class="box" style="margin-top:16px"><h2 class="sec">Telegram'ga bildirishnomalar</h2>
+ ${n?`<p><span class="tag ok">Ulangan</span> ${esc(n.name)} — yangi mijozlar, operator kerak bo'lgan suhbatlar, sotuvlar va Claude qoralamalari Telegram'ingizga keladi.</p>
+ <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="${n.mode==='smart'?'pri':''}" data-a="nmode" data-v="smart">Faqat muhimlari</button><button class="${n.mode==='all'?'pri':''}" data-a="nmode" data-v="all">Har bir xabar</button><button data-a="ntest">Sinov xabari</button><button data-a="noff">O'chirish</button></p>
+ <p class="note">Mijozga javob yozish: bildirishnomani bosib turing → Reply → javob yozing. Tugmalar: ✅ Yuborish, 🤖 AI javob bersin, 👤 Men javob beraman.</p>`
+ :tg&&tg.connected?`<ol class="steps"><li>Telegram'da <b>@${esc(tg.username)}</b> botingizni oching</li><li>Unga yozing: <b>/admin</b> va bo'sh joydan keyin ADMIN_TOKEN parolingiz</li><li>Bot "Siz egasi sifatida ulandingiz" deb javob beradi — parolli xabaringiz o'zi o'chadi</li></ol>`
+ :'<p class="note" style="margin:0">Avval yuqorida Telegram botni ulang.</p>'}</div>`}
+function claudeHTML(){
+ return `<div class="box" style="max-width:820px"><h2 class="sec">Claude konnektor</h2><p>Claude'dan turib suhbatlarni ko'rish, lidlarni boshqarish, bilim bazasini to'ldirish va javob qoralamalarini yozish mumkin. Claude mijozga to'g'ridan-to'g'ri yubora olmaydi — qoralamalarni siz tasdiqlaysiz.</p>
+ ${D.mcp_url?`<p><b>Konnektor manzili:</b></p><div class="url" id="mcpu">${esc(D.mcp_url)}</div><p><button data-a="copy">Nusxalash</button></p>
+ <ol class="steps"><li>claude.ai → Settings → Connectors</li><li><b>Add custom connector</b></li><li>Nomi: TuronUp, URL: yuqoridagi manzil → Add</li><li>Chatda so'rang: "TuronUp'da bugun kimlar javob kutyapti?"</li></ol>
+ <p class="note">Bu manzil ichida maxfiy kalit bor — hech kimga bermang. Kalitni almashtirish uchun Vercel'da MCP_KEY ni o'zgartirib, Redeploy qiling.</p>`:`<p class="warn">Vercel → Settings → Environment Variables'ga MCP_KEY qo'shing (uzun maxfiy so'z), keyin Redeploy qiling.</p>`}
+ <p class="note">Claude imkoniyatlari: statistika, suhbatlar, javob qoralamasi, lid bosqichi, bilim bazasi, katalog, Telegram kanalga post va story.</p></div>
+ <div class="box" style="max-width:820px;margin-top:16px"><h2 class="sec">Bitta buyruq bilan hamma tarmoqqa</h2>
+ <p>Claude'da ikkita konnektor yoqilgan bo'lsin: <b>TuronUp</b> va <b>HeyGen</b>. HeyGen'da Instagram, TikTok va YouTube akkauntlaringizni bir marta ulang.</p>
+ <p><b>Claude'ga yozing:</b></p><div class="url" id="cmd">HeyGen'da AbuXay Market uchun 20 soniyalik vertikal reklama videosi yasa. Tayyor bo'lgach Instagram Reels, TikTok va YouTube Shorts'ga HeyGen orqali, Telegram kanalimga va 24 soatlik story'ga TuronUp orqali joyla.</div>
+ <p><button data-a="copycmd">Buyruqni nusxalash</button></p>
+ <table style="width:100%;border-collapse:collapse;font-size:14px" class="stack"><thead><tr><th style="text-align:left">Joy</th><th style="text-align:left">Qanday</th><th style="text-align:left">Holat</th></tr></thead><tbody>
+ <tr><td>Instagram Reels va Story</td><td>HeyGen konnektori</td><td>HeyGen'da akkauntni ulang</td></tr>
+ <tr><td>TikTok</td><td>HeyGen konnektori</td><td>HeyGen'da akkauntni ulang</td></tr>
+ <tr><td>YouTube Shorts</td><td>HeyGen konnektori</td><td>HeyGen'da kanalni ulang</td></tr>
+ <tr><td>Telegram kanal</td><td>TuronUp</td><td>${D.settings.tg_channel?'Tayyor':'Kanallar bo\'limida ulang'}</td></tr>
+ <tr><td>Telegram story</td><td>TuronUp (Business)</td><td>${D.settings.tg_business&&D.settings.tg_business.can_stories?'Tayyor':'Business ulanishi kerak'}</td></tr>
+ <tr><td>Facebook, WhatsApp Status</td><td>—</td><td>Hali yo'q</td></tr></tbody></table>
+ <p class="note">Ochiq joylashdan oldin Claude nimani qayerga joylashini bir marta aytib, tasdig'ingizni so'raydi.</p></div>`}
+function repHTML(){const L=D.convs.filter(c=>c.channel!=='test');const sold=L.filter(c=>c.stage==='sotildi').length,tot=D.stats.ai+D.stats.op;
+ const by=ORDER.map(k=>[CH[k].n,L.filter(c=>c.channel===k).length]),mx=Math.max(1,...by.map(x=>x[1]));
+ const bs=ST.map(([k,n])=>[n,L.filter(c=>c.stage===k).length]),ms=Math.max(1,...bs.map(x=>x[1]));
+ const bar=([n,v],m)=>`<div class="bar"><span>${n}</span><div><i style="width:${v/m*100}%"></i></div><span>${v}</span></div>`;
+ return `<h2 class="sec">AI javoblarning ${tot?Math.round(D.stats.ai/tot*100):0}% ulushini oldi</h2><div class="kpi">
+ <div class="k"><b>${L.length}</b><span>Jami suhbatlar</span></div><div class="k"><b>${L.filter(c=>c.waiting).length}</b><span>Javob kutmoqda</span></div>
+ <div class="k"><b>${D.stats.ai}</b><span>AI javoblari</span></div><div class="k"><b>${D.stats.op}</b><span>Operator javoblari</span></div><div class="k"><b>${sold}</b><span>Sotildi</span></div></div>
+ <div class="grid2"><div class="box"><h3 style="margin:0 0 6px">Kanallar bo'yicha</h3>${by.map(x=>bar(x,mx)).join('')}</div><div class="box"><h3 style="margin:0 0 6px">Voronka</h3>${bs.map(x=>bar(x,ms)).join('')}</div></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='tab'){tab=v;open=false;render()}
+ else if(a==='line'){fch=fch===v?'all':v;tab='inbox';open=false;render()}
+ else if(a==='f'){fch=v;drawView()}
+ else if(a==='cv'||a==='open'){sel=+v;tab='inbox';open=true;try{await loadConv()}catch(err){toast(err.message)}render()}
+ else if(a==='test-open'){const t=D.convs.find(c=>c.channel==='test');open=true;if(t){sel=t.id;await loadConv()}else{sel=null;cur={conv:{id:null,channel:'test',name:'Sinov chati',stage:'yangi'},msgs:[]}}drawView()}
+ else if(a==='back'){open=false;drawView()}
+ else if(a==='reload')refresh(true);
+ else if(a==='logout')logout();
+ else if(a==='ai')act(()=>post('settings',{ai_on:!(D.settings.general.ai_on!==false)}));
+ else if(a==='gen'&&cur){busy=true;drawMsgs();try{const r=await post('ai_reply',{id:cur.conv.id});if(r.error)toast('Yuborilmadi: '+r.error)}catch(err){toast(err.message)}busy=false;refresh()}
+ else if(a==='ho'&&cur)act(()=>post('handoff',{id:cur.conv.id,value:!cur.conv.handoff}));
+ else if(a==='approve')act(()=>post('approve',{mid:+v}),'Mijozga yuborildi');
+ else if(a==='reject')act(()=>post('reject',{mid:+v}),'Qoralama o\'chirildi');
+ else if(a==='mv'){const[id,d]=v.split(':');const c=D.convs.find(x=>x.id===+id);const i=ST.findIndex(s=>s[0]===c.stage)+(+d);if(i>=0&&i<ST.length)act(()=>post('stage',{id:+id,stage:ST[i][0]}))}
+ else if(a==='kbdel')act(()=>post('kb_del',{id:+v}));
+ else if(a==='catdel')act(()=>post('cat_del',{id:+v}));
+ else if(a==='tgoff')act(()=>post('tg_disconnect'),'Bot uzildi');
+ else if(a==='nmode')act(()=>post('notify_mode',{mode:v}),v==='all'?'Endi har bir xabar keladi':'Endi faqat muhimlari keladi');
+ else if(a==='ntest')act(()=>post('notify_test'),'Telegram\'ingizni tekshiring');
+ else if(a==='noff')act(()=>post('notify_off'),'Bildirishnomalar o\'chirildi');
+ else if(a==='csv'){const L=D.convs.filter(c=>c.channel!=='test');const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
+  const rows=[['ID','Kanal','Ism','Telefon','Bosqich','Oxirgi xabar','Sana'],...L.map(c=>[c.id,(CH[c.channel]||CH.test).n,c.name,c.phone||'',(ST.find(x=>x[0]===c.stage)||ST[0])[1],c.last?c.last.text:'',c.last?new Date(c.last.at).toLocaleString():''])];
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='turonup-lidlar.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+ else if(a==='choff')act(()=>post('tg_channel_off'),'Kanal uzildi');
+ else if(a==='copycmd'){try{await navigator.clipboard.writeText($('#cmd').textContent);toast('Nusxalandi')}catch(err){toast('Matnni qo\'lda belgilab nusxalang')}}
+ else if(a==='copy'){try{await navigator.clipboard.writeText(D.mcp_url);toast('Nusxalandi')}catch(err){toast('Manzilni qo\'lda belgilab nusxalang')}}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+ if(f.id==='flog'){T=$('#tok').value.trim();try{await load();try{localStorage.setItem(LS,T)}catch(x){}render()}catch(err){showLogin(err.message)}return}
+ if(f.id==='fsend')return send();
+ if(f.id==='fkb')return act(()=>post('kb_add',d),'Qo\'shildi');
+ if(f.id==='fcat')return act(()=>post('cat_add',d),'Qo\'shildi');
+ if(f.id==='fbiz')return act(()=>post('settings',{biz:d.biz}),'Saqlandi');
+ if(f.id==='fch'){const btn=f.querySelector('button');btn.disabled=true;try{const r=await post('tg_channel',{channel:d.channel});toast(r.title+' ulandi');await refresh(true)}catch(err){toast(err.message);btn.disabled=false}return}
+ if(f.id==='ftg'){const btn=f.querySelector('button');btn.disabled=true;try{const r=await post('tg_connect',{token:d.token});toast('@'+r.username+' ulandi! Botga yozib ko\'ring.');await refresh(true)}catch(err){toast(err.message);btn.disabled=false}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='stg'&&cur&&cur.conv.id)act(()=>post('stage',{id:cur.conv.id,stage:t.value}));
+ if(t.id==='quick'&&t.value){const i=$('#msg');i.value=(i.value?i.value+' ':'')+t.value;t.value='';i.focus()}});
+async function fromHash(){const m=location.hash.match(/^#c(\d+)$/);if(!m||!D)return;sel=+m[1];tab='inbox';open=true;try{await loadConv()}catch(e){toast(e.message)}render()}
+window.addEventListener('hashchange',fromHash);
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;drawList()}});
+setInterval(()=>{if(D&&!document.hidden&&!busy)refresh()},6000);
+if(T){$('#app').innerHTML='<p class="empty">Yuklanmoqda…</p>';load().then(()=>{render();fromHash()}).catch(err=>showLogin(err.message))}else showLogin();
+}
+</script>
+</body>
+</html>
